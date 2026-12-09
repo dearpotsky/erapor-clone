@@ -284,13 +284,13 @@ class AmbilDapodikController extends Controller
                         'mata_pelajaran_id_dapodik' => $mapelIdDapodik,
                         'nama' => $mapelNama,
                         'nama_singkat' => $this->singkat($mapelNama),
-                        'urutan' => $this->urutanMapel($mapelNama),
+                        'urutan' => $this->urutanMapel($mapelNama) ?? ((int) (MataPelajaran::max('urutan') ?? 0) + 1),
                         'is_aktif' => true,
                     ]);
                 } else {
                     $upd = [];
                     if ($mapelIdDapodik && !$mapel->mata_pelajaran_id_dapodik) $upd['mata_pelajaran_id_dapodik'] = $mapelIdDapodik;
-                    if ($mapel->urutan === null) $upd['urutan'] = $this->urutanMapel($mapelNama);
+                    if ($mapel->urutan === null) $upd['urutan'] = $this->urutanMapel($mapelNama) ?? ((int) (MataPelajaran::max('urutan') ?? 0) + 1);
                     if (!empty($upd)) $mapel->update($upd);
                 }
 

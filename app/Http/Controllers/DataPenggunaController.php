@@ -29,7 +29,13 @@ class DataPenggunaController extends Controller
             $users = collect();
         }
 
-        return view('admin.pengguna', compact('users', 'tab'));
+        $calonGuru = Guru::whereNull('user_id')
+            ->whereRaw('LOWER(COALESCE(jenis_ptk, "")) LIKE ?', ['%guru%'])
+            ->orderBy('nama')
+            ->get(['id', 'nama', 'nip', 'nuptk', 'email']);
+        $calonSiswa = Siswa::whereNull('user_id')->orderBy('nama')->get(['id', 'nama', 'nisn', 'nis']);
+
+        return view('admin.pengguna', compact('users', 'tab', 'calonGuru', 'calonSiswa'));
     }
 
     public function store(Request $request)
@@ -43,7 +49,14 @@ class DataPenggunaController extends Controller
         ]);
         $data['password'] = Hash::make($data['password']);
         $data['is_aktif'] = true;
-        User::create($data);
+        $user = User::create($data);
+
+        if ($request->filled('guru_id') && in_array($data['role'], ['guru', 'walas'], true)) {
+            Guru::where('id', $request->guru_id)->whereNull('user_id')->update(['user_id' => $user->id]);
+        } elseif ($request->filled('siswa_id') && $data['role'] === 'siswa') {
+            Siswa::where('id', $request->siswa_id)->whereNull('user_id')->update(['user_id' => $user->id]);
+        }
+
         return back()->with('success', 'Pengguna ditambahkan.');
     }
 

@@ -114,20 +114,51 @@
 @endforeach
 
 <div class="modal fade" id="modalTambah" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <form method="POST" action="{{ route('pengguna.store') }}">
                 @csrf
+                <input type="hidden" name="guru_id" id="tambahGuruId">
+                <input type="hidden" name="siswa_id" id="tambahSiswaId">
                 <div class="modal-header card-header-sd">
                     <h5 class="modal-title mb-0">Tambah Data Pengguna</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row mb-2 align-items-center"><label class="col-sm-4 col-form-label col-form-label-sm">Level Pengguna</label><div class="col-sm-8"><select name="role" class="form-select form-select-sm">@foreach(['admin'=>'Administrator','guru'=>'Guru','walas'=>'Wali Kelas','siswa'=>'Siswa'] as $rk=>$rv)<option value="{{ $rk }}">{{ $rv }}</option>@endforeach</select></div></div>
-                    <div class="row mb-2 align-items-center"><label class="col-sm-4 col-form-label col-form-label-sm">Username</label><div class="col-sm-8"><input name="username" class="form-control form-control-sm" required></div></div>
-                    <div class="row mb-2 align-items-center"><label class="col-sm-4 col-form-label col-form-label-sm">Password</label><div class="col-sm-8"><input name="password" type="password" class="form-control form-control-sm" required></div></div>
-                    <div class="row mb-2 align-items-center"><label class="col-sm-4 col-form-label col-form-label-sm">Nama Lengkap</label><div class="col-sm-8"><input name="name" class="form-control form-control-sm" required></div></div>
-                    <div class="row mb-2 align-items-center"><label class="col-sm-4 col-form-label col-form-label-sm">Email</label><div class="col-sm-8"><input name="email" class="form-control form-control-sm"></div></div>
+                    <div class="row py-2 border-bottom align-items-center">
+                        <label class="col-sm-4 col-form-label col-form-label-sm fw-semibold">Level Pengguna</label>
+                        <div class="col-sm-8">
+                            <select name="role" id="tambahRole" class="form-select form-select-sm">
+                                <option value="guru">Guru</option>
+                                <option value="admin">Administrator</option>
+                                <option value="siswa">Siswa</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row py-2 border-bottom align-items-center" id="rowPilihPengguna">
+                        <label class="col-sm-4 col-form-label col-form-label-sm fw-semibold">Pilih Pengguna</label>
+                        <div class="col-sm-8">
+                            <select id="pilihPengguna" class="form-select form-select-sm">
+                                <option value="">Pilih Data User</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row py-2 border-bottom align-items-center">
+                        <label class="col-sm-4 col-form-label col-form-label-sm fw-semibold">Username</label>
+                        <div class="col-sm-8"><input name="username" id="tambahUsername" class="form-control form-control-sm" required></div>
+                    </div>
+                    <div class="row py-2 border-bottom align-items-center">
+                        <label class="col-sm-4 col-form-label col-form-label-sm fw-semibold">Password</label>
+                        <div class="col-sm-8"><input name="password" id="tambahPassword" type="password" class="form-control form-control-sm" required></div>
+                    </div>
+                    <div class="row py-2 border-bottom align-items-center">
+                        <label class="col-sm-4 col-form-label col-form-label-sm fw-semibold">Nama Lengkap</label>
+                        <div class="col-sm-8"><input name="name" id="tambahName" class="form-control form-control-sm" required></div>
+                    </div>
+                    <div class="row py-2 align-items-center">
+                        <label class="col-sm-4 col-form-label col-form-label-sm fw-semibold">Email</label>
+                        <div class="col-sm-8"><input name="email" id="tambahEmail" class="form-control form-control-sm"></div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
@@ -138,3 +169,70 @@
     </div>
 </div>
 @endsection
+@push('scripts')
+<script>
+(function () {
+    const calonGuru = @json($calonGuru);
+    const calonSiswa = @json($calonSiswa);
+    const roleEl = document.getElementById('tambahRole');
+    const rowPilih = document.getElementById('rowPilihPengguna');
+    const pilihEl = document.getElementById('pilihPengguna');
+    const guruIdEl = document.getElementById('tambahGuruId');
+    const siswaIdEl = document.getElementById('tambahSiswaId');
+    const usernameEl = document.getElementById('tambahUsername');
+    const nameEl = document.getElementById('tambahName');
+    const emailEl = document.getElementById('tambahEmail');
+
+    function populatePilih() {
+        const role = roleEl.value;
+        guruIdEl.value = '';
+        siswaIdEl.value = '';
+        usernameEl.value = '';
+        nameEl.value = '';
+        emailEl.value = '';
+        pilihEl.innerHTML = '<option value="">Pilih Data User</option>';
+
+        if (role === 'admin') {
+            rowPilih.classList.add('d-none');
+            return;
+        }
+        rowPilih.classList.remove('d-none');
+        const list = role === 'siswa' ? calonSiswa : calonGuru;
+        list.forEach(function (item) {
+            const opt = document.createElement('option');
+            opt.value = item.id;
+            opt.textContent = item.nama;
+            opt.dataset.username = role === 'siswa'
+                ? (item.nisn || item.nis || ('siswa' + item.id))
+                : (item.nip || item.nuptk || ('guru' + item.id));
+            opt.dataset.nama = item.nama || '';
+            opt.dataset.email = item.email || '';
+            pilihEl.appendChild(opt);
+        });
+    }
+
+    roleEl.addEventListener('change', populatePilih);
+    pilihEl.addEventListener('change', function () {
+        const opt = pilihEl.options[pilihEl.selectedIndex];
+        guruIdEl.value = '';
+        siswaIdEl.value = '';
+        if (!opt || !opt.value) {
+            usernameEl.value = '';
+            nameEl.value = '';
+            emailEl.value = '';
+            return;
+        }
+        if (roleEl.value === 'siswa') {
+            siswaIdEl.value = opt.value;
+        } else {
+            guruIdEl.value = opt.value;
+        }
+        usernameEl.value = opt.dataset.username || '';
+        nameEl.value = opt.dataset.nama || '';
+        emailEl.value = opt.dataset.email || '';
+    });
+
+    populatePilih();
+})();
+</script>
+@endpush

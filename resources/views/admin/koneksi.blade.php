@@ -3,12 +3,14 @@
 <div class="card card-stat">
     <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
         <h5 class="mb-0 fw-bold">WEB SERVICE APLIKASI DAPODIK</h5>
-        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambah">
-            <i class="bx bx-plus me-1"></i>Tambah Koneksi
-        </button>
+        @if($koneksis->isEmpty())
+            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambah">
+                <i class="bx bx-plus me-1"></i>Tambah Koneksi
+            </button>
+        @endif
     </div>
     <div class="card-body table-responsive">
-        <table class="table table-sm table-bordered table-striped erapor-dt align-middle">
+        <table class="table table-sm table-bordered table-striped align-middle mb-0">
             <thead class="table-sd">
                 <tr>
                     <th width="45">No</th>
