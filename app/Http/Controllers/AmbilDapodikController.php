@@ -33,7 +33,7 @@ class AmbilDapodikController extends Controller
             'proses' => 'required|string',
         ]);
 
-        $service = DapodikService::fromConfig($data['ip_dapodik'], $data['key'] ?? '', $data['npsn']);
+        $service = DapodikService::fromConfig((string) $data['ip_dapodik'], (string) ($data['key'] ?? ''), (string) $data['npsn']);
         $semester = $data['semester'];
 
         try {
@@ -42,7 +42,7 @@ class AmbilDapodikController extends Controller
                 // simpan/update koneksi
                 KoneksiDapodik::updateOrCreate(
                     ['npsn' => $data['npsn']],
-                    ['ip_dapodik' => $data['ip_dapodik'], 'key' => $data['key'] ?? '', 'nama_koneksi' => 'Koneksi e-Rapor']
+                    ['ip_dapodik' => $service->baseUrl(), 'key' => (string) ($data['key'] ?? ''), 'nama_koneksi' => 'Koneksi e-Rapor']
                 );
                 return back()->with('success', 'Terhubung dengan Dapodik ' . ($sekolah['nama'] ?? '')); 
             }
@@ -53,7 +53,7 @@ class AmbilDapodikController extends Controller
                 $this->syncKepalaSekolah($sekolahModel);
                 KoneksiDapodik::updateOrCreate(
                     ['npsn' => $data['npsn']],
-                    ['ip_dapodik' => $data['ip_dapodik'], 'key' => $data['key'] ?? '', 'nama_koneksi' => 'Koneksi e-Rapor']
+                    ['ip_dapodik' => $service->baseUrl(), 'key' => (string) ($data['key'] ?? ''), 'nama_koneksi' => 'Koneksi e-Rapor']
                 );
                 return back()->with('success', 'Sinkron semester/sekolah berhasil. Sekolah: ' . ($sekolah['nama'] ?? '-') . ', Semester: ' . $semester);
             }
@@ -82,7 +82,7 @@ class AmbilDapodikController extends Controller
 
                     KoneksiDapodik::updateOrCreate(
                         ['npsn' => $data['npsn']],
-                        ['ip_dapodik' => $data['ip_dapodik'], 'key' => $data['key'] ?? '', 'nama_koneksi' => 'Koneksi e-Rapor']
+                        ['ip_dapodik' => $service->baseUrl(), 'key' => (string) ($data['key'] ?? ''), 'nama_koneksi' => 'Koneksi e-Rapor']
                     );
 
                     return compact('guruCount', 'rombelCount', 'siswaCount', 'mapelCount', 'ekskulCount') + ['nama' => $sekolah['nama'] ?? '-'];
