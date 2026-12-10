@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Guru;
 use App\Models\Rombel;
+use App\Models\Siswa;
 use Illuminate\Http\Request;
 
 class RombelController extends Controller
@@ -23,11 +24,19 @@ class RombelController extends Controller
         $tabRombels = [
             'Reguler' => (clone $base)->whereIn('jenis_rombel', ['Reguler', 'Kelas', 'Kelas Reguler'])->get(),
             'Pilihan' => (clone $base)->where('jenis_rombel', 'Pilihan')->get(),
-            'Ekskul' => (clone $base)->whereIn('jenis_rombel', ['Ekskul', 'Ekstrakurikuler'])->has('siswas')->get(),
+            'Ekskul' => (clone $base)->whereIn('jenis_rombel', ['Ekskul', 'Ekstrakurikuler'])->get(),
             'Lainnya' => (clone $base)->whereNotIn('jenis_rombel', [
                 'Reguler', 'Kelas', 'Kelas Reguler', 'Pilihan', 'Ekskul', 'Ekstrakurikuler',
             ])->get(),
         ];
+
+        // Dapodik tidak menyediakan daftar anggota rombel ekskul lewat Web Service
+        // (getAnggotaRombel 404), jadi semua siswa ditampilkan sebagai anggota.
+        $semuaSiswa = Siswa::orderBy('nama')->get();
+        $tabRombels['Ekskul']->each(function (Rombel $rombel) use ($semuaSiswa) {
+            $rombel->anggota = $rombel->siswas_count > 0 ? $rombel->siswas : $semuaSiswa;
+            $rombel->anggota_count = $rombel->anggota->count();
+        });
 
         $gurus = Guru::orderBy('nama')->get();
 
