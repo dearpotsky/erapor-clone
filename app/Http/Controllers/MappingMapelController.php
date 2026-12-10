@@ -40,7 +40,7 @@ class MappingMapelController extends Controller
 
         $kelompoks = KelompokMapel::orderBy('urutan')->get();
         $kurikulumOptions = self::KURIKULUM;
-        $tingkatOptions = Rombel::whereIn('jenis_rombel', ['Reguler', 'Kelas', 'Kelas Reguler'])
+        $tingkatOptions = Rombel::reguler()
             ->whereNotNull('tingkat')
             ->distinct()
             ->orderBy('tingkat')

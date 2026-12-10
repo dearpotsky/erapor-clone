@@ -9,7 +9,7 @@ class SekolahController extends Controller
 {
     public function index()
     {
-        $sekolah = Sekolah::find(session('sekolah_id')) ?? Sekolah::first();
+        $sekolah = Sekolah::aktif();
         return view('referensi.sekolah', compact('sekolah'));
     }
 

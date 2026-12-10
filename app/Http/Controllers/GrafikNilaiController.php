@@ -11,7 +11,7 @@ class GrafikNilaiController extends Controller
 {
     public function index(Request $request)
     {
-        $rombels = Rombel::orderBy('tingkat')->orderBy('nama')->get();
+        $rombels = Rombel::reguler()->orderBy('tingkat')->orderBy('nama')->get();
         $kelasId = $request->get('kelas_id');
         $labels = [];
         $values = [];

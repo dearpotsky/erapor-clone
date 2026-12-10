@@ -11,7 +11,7 @@ class SiswaController extends Controller
     public function index(Request $request)
     {
         // Daftar rombel tetap disiapkan untuk pilihan pada modal edit siswa.
-        $rombels = Rombel::orderBy('tingkat')->orderBy('nama')->get();
+        $rombels = Rombel::reguler()->orderBy('tingkat')->orderBy('nama')->get();
         $q = $request->get('q');
         $siswas = Siswa::with('rombel')
             ->when($q, fn($qr) => $qr->where(function($w) use ($q) {

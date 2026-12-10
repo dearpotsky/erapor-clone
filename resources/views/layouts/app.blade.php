@@ -744,7 +744,7 @@
     @php
         $user = auth()->user();
         $semesterLabel = session('semester_label', '');
-        $sekolahAktif = \App\Models\Sekolah::find(session('sekolah_id')) ?? \App\Models\Sekolah::first();
+        $sekolahAktif = \App\Models\Sekolah::aktif();
         $sudahSinkron = $sekolahAktif && !empty($sekolahAktif->dapodik_sekolah_id);
         $sekolahNama = $sudahSinkron ? ($sekolahAktif->nama ?? '') : '';
         $isActive = function ($patterns) {

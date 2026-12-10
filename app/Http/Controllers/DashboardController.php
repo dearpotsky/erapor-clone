@@ -21,9 +21,7 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $sekolah = Sekolah::find(session('sekolah_id'))
-            ?? Sekolah::whereNotNull('dapodik_sekolah_id')->first()
-            ?? Sekolah::first();
+        $sekolah = Sekolah::aktif();
         $semester = session('semester', '20261');
 
         $stats = [
@@ -31,7 +29,7 @@ class DashboardController extends Controller
             'online' => 1,
             'guru' => Guru::count(),
             'siswa' => Siswa::count(),
-            'rombel' => Rombel::count(),
+            'rombel' => Rombel::reguler()->count(),
             'pembelajaran' => Pembelajaran::count(),
             'mapel' => MataPelajaran::count(),
         ];

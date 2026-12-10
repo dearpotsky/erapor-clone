@@ -11,7 +11,7 @@ class CatatanWalasController extends Controller
 {
     public function index(Request $request)
     {
-        $rombels = Rombel::orderBy('tingkat')->orderBy('nama')->get();
+        $rombels = Rombel::reguler()->orderBy('tingkat')->orderBy('nama')->get();
         $rombelId = $request->get('rombel_id');
         $semester = session('semester', '20261');
         $tahun = session('semester_label') ? explode(' ', session('semester_label'))[0] : '2026/2027';

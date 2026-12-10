@@ -13,7 +13,7 @@ class NilaiController extends Controller
     public function index(Request $request)
     {
         $rombelId = $request->get('rombel_id');
-        $rombels = \App\Models\Rombel::orderBy('tingkat')->orderBy('nama')->get();
+        $rombels = \App\Models\Rombel::reguler()->orderBy('tingkat')->orderBy('nama')->get();
         $pembelajarans = Pembelajaran::with(['rombel','mataPelajaran','guru'])
             ->withCount('tujuanPembelajarans')
             ->when($rombelId, fn($q) => $q->where('rombel_id', $rombelId))
