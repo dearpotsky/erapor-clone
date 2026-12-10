@@ -1,8 +1,8 @@
 # Dokumentasi Teknis e-Rapor Clone
 
-Dokumen ini adalah **acuan kerja bersama** untuk pengembangan `erapor-clone`. Isinya merangkum kondisi kode saat ini (bukan cita-cita), aturan bisnis yang sudah tertanam di aplikasi, konvensi kode, backlog prioritas, dan cara berkolaborasi.
+Dokumen ini jadi acuan kerja bersama untuk pengembangan `erapor-clone`. Isinya kondisi kode saat ini, bukan rencana ideal: aturan bisnis yang sudah jalan, konvensi penulisan, daftar pekerjaan, dan cara berkolaborasi.
 
-> Status dokumen: **living document**. Setiap perubahan arsitektur, skema database, atau aturan bisnis wajib disertai pembaruan dokumen di folder ini pada Pull Request yang sama.
+Kalau arsitektur, skema database, atau aturan bisnis berubah, dokumen di folder ini ikut diperbarui di Pull Request yang sama.
 
 ## Daftar dokumen
 

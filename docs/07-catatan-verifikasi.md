@@ -1,177 +1,126 @@
-# 07 — Catatan Verifikasi Lapangan
+# Catatan Uji Lapangan
 
-Dokumen ini mencatat hasil uji nyata aplikasi terhadap data Dapodik asli, beserta temuan yang **hanya terlihat setelah sinkronisasi**. Berbeda dengan dokumen lain yang berbasis pembacaan kode, isi dokumen ini adalah bukti empiris.
+Dokumen ini mencatat hasil uji aplikasi dengan data Dapodik sungguhan. Bedanya dengan dokumen lain: isinya bukan pembacaan kode, tapi kejadian saat aplikasi dipakai.
 
-> Cara pakai: setiap kali menjalankan uji end-to-end (sinkron Dapodik, cetak rapor, kirim nilai), tambahkan entri baru dengan tanggal, lingkungan, dan temuan. Jangan hapus entri lama; beri status tindak lanjut.
+Nama sekolah, NPSN, ID Dapodik, dan nama orang sengaja disamarkan karena repo ini bisa diakses publik. Angka dan struktur datanya tetap asli supaya temuan bisa dipercaya.
 
-## Entri 1 — Sinkronisasi pertama (10 Desember 2026)
+## Uji 10 Desember 2026: sinkronisasi pertama
 
-### Lingkungan uji
+Pengujian dilakukan di database SQLite lokal dengan PHP 8.2.12, aplikasi masih di kondisi awal tanpa perubahan kode. Web Service Dapodik berjalan di `http://127.0.0.1:5774` dan semester yang dipakai `20261`.
 
-| Item | Nilai |
-|---|---|
-| Aplikasi | `erapor-clone` (branch `main`, belum ada perubahan kode) |
-| Tanggal | 10 Desember 2026 |
-| Database | SQLite lokal (`database/database.sqlite`) |
-| PHP | 8.2.12 |
-| Web Service Dapodik | `http://127.0.0.1:5774` (Dapodik lokal berjalan) |
-| Semester | `20261` |
+Menu Ambil Data Dapodik dijalankan dengan mode "Ambil Semua Data" dan berhasil:
 
-### Hasil "Ambil Semua Data"
+> Ambil semua data berhasil. Sekolah: SDN Contoh Rejosari; Guru: 12; Rombel: 11; Siswa: 200; Pembelajaran: 24; Ekskul: 3.
 
-Pesan aplikasi:
+Setelah itu isi tabel dicek langsung. Hasilnya:
 
-> Ambil semua data berhasil. Sekolah: SDN TOYANING I REJOSO; Guru: 12; Rombel: 11; Siswa: 200; Pembelajaran: 24; Ekskul: 3.
-
-Verifikasi langsung ke database:
-
-| Tabel | Jumlah | Keterangan |
+| Tabel | Jumlah | Catatan |
 |---|---|---|
-| `sekolahs` | **2** | 1 baris valid + 1 baris placeholder kosong dari seeder (lihat V2) |
-| `gurus` | 12 | semua memiliki `ptk_id` |
-| `rombels` | **11** | 8 rombel reguler + 3 rombel ekstrakurikuler (lihat V1) |
-| `siswas` | 200 | 20–33 siswa per kelas, tidak ada `rombel_id` kosong |
-| `pembelajarans` | 24 | 3 per kelas: GKS, PJODK, PAIDBP; semua punya `pembelajaran_id_dapodik` |
-| `mata_pelajarans` | 19 | sesuai 19 mapel standar di `03-aturan-bisnis.md` |
-| `sub_pembelajarans` | 60 | hasil ekspansi GKS/PAI (lihat V4) |
+| `sekolahs` | 2 | satu data valid, satu baris kosong dari seeder |
+| `gurus` | 12 | semua punya `ptk_id` |
+| `rombels` | 11 | 8 kelas reguler, 3 rombel ekstrakurikuler |
+| `siswas` | 200 | 20 sampai 33 siswa per kelas, tidak ada yang tanpa rombel |
+| `pembelajarans` | 24 | 3 per kelas, semua punya ID Dapodik |
+| `mata_pelajarans` | 19 | sesuai daftar mapel standar |
+| `sub_pembelajarans` | 60 | hasil pemecahan mapel Guru Kelas dan PAI |
 | `ekstrakurikulers` | 3 | Pramuka, Samroh, Al-Banjari |
-| `users` | 1 | hanya `administrator`; akun guru/siswa belum di-generate |
+| `users` | 1 | baru akun administrator |
 | `kelompok_mapels` | 0 | belum diisi |
 | `mapping_mapels` | 0 | belum diisi |
 | `tanggal_rapors` | 0 | belum diisi |
 | `tujuan_pembelajarans` | 0 | belum diisi |
-| `nilais` | 0 | belum ada penilaian |
+| `nilais` | 0 | belum ada nilai |
 
-Detail sekolah hasil sinkron:
+Data sekolah yang masuk: nama SDN Contoh Rejosari, NPSN `20xxxxxx`, ID Dapodik `00000000-0000-0000-0000-000000000000`, kepala sekolah inisial S. L., jenjang SD.
 
-- Nama: **SDN TOYANING I REJOSO**
-- NPSN: `20519260`
-- `dapodik_sekolah_id`: `801f1fb7-8c18-e111-aba7-d17328c6ef35`
-- Kepala sekolah: **Sri Lestari**
-- Jenjang: `SD`
+Kelas yang terbentuk:
 
-Detail rombel reguler:
+| ID | Nama | Tingkat | Fase |
+|---|---|---|---|
+| 1 | Kelas 1 | 1 | A |
+| 2 | Kelas 2 | 2 | A |
+| 3 | Kelas 3 a | 3 | B |
+| 4 | Kelas 3 b | 3 | B |
+| 5 | Kelas 4 | 4 | B |
+| 6 | Kelas 5 a | 5 | C |
+| 7 | Kelas 5 b | 5 | C |
+| 8 | Kelas 6 | 6 | C |
 
-| ID | Nama | Tingkat | Fase | Wali Kelas (ID guru) |
-|---|---|---|---|---|
-| 1 | Kelas 1 | 1 | A | 1 |
-| 2 | Kelas 2 | 2 | A | 2 |
-| 3 | Kelas 3 a | 3 | B | 4 |
-| 4 | Kelas 3 b | 3 | B | 9 |
-| 5 | Kelas 4 | 4 | B | 3 |
-| 6 | Kelas 5 a | 5 | C | 12 |
-| 7 | Kelas 5 b | 5 | C | 8 |
-| 8 | Kelas 6 | 6 | C | 5 |
-
-### Kesimpulan
-
-Sinkronisasi inti **berhasil dan konsisten**: sekolah, guru, rombel, siswa, pembelajaran, mapel, sub-pembelajaran, dan ekskul terisi dengan ID Dapodik yang benar. Temuan di bawah ini adalah masalah kualitas data/tampilan, bukan kegagalan sinkronisasi.
+Sinkronisasi intinya berjalan benar. Sekolah, guru, rombel, siswa, pembelajaran, mapel, sub-pembelajaran, dan ekskul terisi lengkap dengan ID Dapodik. Masalah yang muncul di bawah ini soal kualitas data dan tampilan, bukan kegagalan proses ambil data.
 
 ## Temuan
 
-### V1 — Rombel ekstrakurikuler ikut tampil sebagai kelas
+### 1. Rombel ekstrakurikuler ikut muncul sebagai kelas
 
-**Bukti:** tabel `rombels` berisi 11 baris, 3 di antaranya:
+Tabel `rombels` berisi 11 baris, padahal kelas reguler cuma 8. Tiga baris sisanya adalah rombel ekstrakurikuler dengan `tingkat = 0`:
 
-| ID | Nama | `jenis_rombel` | `tingkat` |
-|---|---|---|---|
-| 9 | Samroh | `Ekstrakurikuler` | 0 |
-| 10 | Al - Banjari | `Ekstrakurikuler` | 0 |
-| 11 | Pramuka | `Ekstrakurikuler` | 0 |
+| ID | Nama | `jenis_rombel` |
+|---|---|---|
+| 9 | Samroh | `Ekstrakurikuler` |
+| 10 | Al - Banjari | `Ekstrakurikuler` |
+| 11 | Pramuka | `Ekstrakurikuler` |
 
-**Dampak:** hampir semua halaman memakai `Rombel::orderBy('tingkat')->orderBy('nama')->get()` **tanpa filter**, sehingga ketiga rombel ekskul muncul di dropdown kelas pada modul:
+Hampir semua halaman mengambil daftar kelas dengan `Rombel::orderBy('tingkat')->orderBy('nama')->get()` tanpa filter. Akibatnya tiga rombel itu ikut masuk ke pilihan kelas di modul absensi, catatan wali, kenaikan, nilai, nilai ekskul, leger, cetak rapor, pelengkap rapor, statistik, grafik, foto siswa, dan pengaturan logo/TTD. Dashboard juga menghitung 11 rombel, bukan 8.
 
-`AbsensiController`, `CatatanWalasController`, `CetakRaporController`, `FotoSiswaController`, `GrafikNilaiController`, `KenaikanController`, `LegerController`, `LogoTtdController`, `NilaiController`, `NilaiEkstrakurikulerController`, `PelengkapRaporController`, `PerkembanganNilaiController`, `RombelController`, `SiswaController`, `StatistikNilaiController`, `StatusPenilaianController`.
+Dua tempat sudah benar karena menyaring jenis rombel: `PembelajaranController` dan `MappingMapelController`.
 
-`PembelajaranController` dan `MappingMapelController` sudah benar karena memfilter `jenis_rombel IN ('Reguler', 'Kelas', 'Kelas Reguler')`.
+Perbaikannya cukup membuat scope `Rombel::reguler()` yang menyaring `jenis_rombel` reguler dan `tingkat` 1 sampai 6, lalu dipakai di semua dropdown dan statistik. Rombel ekstrakurikuler tetap disimpan karena dibutuhkan modul nilai ekskul.
 
-Selain itu `DashboardController` menghitung `rombel = Rombel::count()` sehingga statistik menampilkan **11**, bukan 8 kelas.
+### 2. Ada baris sekolah kosong
 
-**Rekomendasi:** buat scope `Rombel::reguler()` (filter `jenis_rombel` reguler **dan** `tingkat BETWEEN 1 AND 6`), lalu pakai di seluruh dropdown dan statistik. Rombel ekskul tetap disimpan karena dibutuhkan modul nilai ekstrakurikuler.
-
-**Prioritas:** P1 (mengganggu alur kerja wali kelas dan cetak).
-
-### V2 — Baris sekolah placeholder kosong
-
-**Bukti:** `DatabaseSeeder` membuat `Sekolah::create(['nama' => null, 'npsn' => null, 'jenjang' => 'SD'])` sebagai kondisi awal. Setelah sinkron, terdapat dua baris:
+`DatabaseSeeder` membuat satu baris sekolah tanpa nama dan NPSN sebagai kondisi awal. Setelah sinkron, jadinya ada dua baris:
 
 | ID | Nama | NPSN | `dapodik_sekolah_id` |
 |---|---|---|---|
-| 1 | `null` | `null` | `null` |
-| 2 | SDN TOYANING I REJOSO | 20519260 | `801f1fb7-...` |
+| 1 | kosong | kosong | kosong |
+| 2 | SDN Contoh Rejosari | `20xxxxxx` | terisi |
 
-**Dampak:**
+Halaman login aman karena hanya menampilkan sekolah yang punya `dapodik_sekolah_id`. Tapi `PelengkapRaporController` memakai `Sekolah::first()` tanpa cadangan, jadi halaman itu membaca baris kosong. Halaman lain memakai pola `Sekolah::find(session('sekolah_id')) ?? Sekolah::first()`, aman selama session masih berisi sekolah yang benar, tapi bisa salah setelah session habis.
 
-- Login aman karena `AuthController` memfilter `dapodik_sekolah_id` tidak null.
-- Namun `PelengkapRaporController` memakai `Sekolah::first()` **tanpa fallback**, sehingga halaman Pelengkap Rapor membaca baris kosong (nama sekolah, kepsek, dan kop rapor bisa tampil kosong).
-- `SekolahController`, `LogoTtdController`, dan topbar layout memakai pola `find(session('sekolah_id')) ?? Sekolah::first()`. Selama session berisi sekolah yang benar hasilnya aman, tetapi setelah session berakhir/`sekolah_id` kosong, fallback-nya menunjuk baris kosong.
-- `CetakRaporController` relatif aman karena memakai `$siswa->rombel->sekolah` dan semua rombel memang menunjuk `sekolah_id = 2`.
+Sebaiknya seeder tidak membuat sekolah kosong, atau baris tanpa `dapodik_sekolah_id` dibersihkan setelah sinkron. Fallback `Sekolah::first()` juga perlu diganti helper yang mengutamakan sekolah aktif.
 
-**Rekomendasi:** seed tanpa membuat baris sekolah kosong, atau hapus baris tanpa `dapodik_sekolah_id` saat sinkron. Ganti semua `Sekolah::first()` dengan helper `Sekolah::aktif()` yang mengutamakan `session('sekolah_id')` lalu sekolah tersinkron.
+### 3. Singkatan mapel BI dipakai dua kali
 
-**Prioritas:** P1.
-
-### V3 — Singkatan mapel `BI` ganda
-
-**Bukti:** `mata_pelajarans` memiliki dua baris dengan `nama_singkat = 'BI'`:
+Bahasa Indonesia dan Bahasa Inggris sama-sama disingkat `BI`:
 
 | ID | Nama | Singkatan | ID Dapodik |
 |---|---|---|---|
 | 13 | Bahasa Indonesia | `BI` | `300110000` |
 | 14 | Bahasa Inggris | `BI` | `999800702` |
 
-**Dampak:** tabel dan cetakan yang memakai singkatan menjadi ambigu; pada daftar sub-pembelajaran GKS tingkat ≥ 3 muncul `BI` dua kali.
+Akibatnya daftar sub-pembelajaran Guru Kelas di tingkat 3 ke atas menampilkan `BI` dua kali, dan pembaca awam tidak bisa membedakan keduanya. Perlu dipastikan dulu apakah e-Rapor asli memang begitu. Kalau tidak, singkatan Bahasa Inggris bisa diganti `BING`.
 
-**Rekomendasi:** ubah singkatan Bahasa Inggris menjadi `BING` (dan pastikan tidak bentrok), lalu selaraskan data hasil sinkron. Konfirmasi dulu apakah e-Rapor asli memang memakai `BI` untuk keduanya.
+### 4. Aturan sub-pembelajaran terbukti di data nyata
 
-**Prioritas:** P2 (kosmetik, tetapi membingungkan).
-
-### V4 — Perilaku sub-pembelajaran terkonfirmasi pada data nyata
-
-Data nyata mengonfirmasi aturan di `03-aturan-bisnis.md`:
+Hasil sinkron sesuai dengan aturan yang ditulis di `03-aturan-bisnis.md`:
 
 | Pembelajaran | Sub yang terbentuk |
 |---|---|
-| GKS tingkat 1–2 | BJ, PPDK, BI, MU, SB |
-| GKS tingkat 3–6 | BJ, PPDK, BI, MU, SB, BI (Bahasa Inggris), IPADSI |
-| GKS **tingkat 4** | tambahan **PAKDBP** (Pendidikan Agama Kristen) |
-| PAI | BTQ |
+| Guru Kelas tingkat 1 dan 2 | BJ, PPDK, BI, MU, SB |
+| Guru Kelas tingkat 3 sampai 6 | BJ, PPDK, BI, MU, SB, Bahasa Inggris, IPAS |
+| Guru Kelas tingkat 4 | ditambah PAK Kristen |
+| Pendidikan Agama Islam | BTQ |
 
-Dua hal yang perlu dikonfirmasi ke Yudis:
+Dua hal yang masih menunggu jawaban Yudis: apakah PAK Kristen hanya di tingkat 4 memang perilaku e-Rapor asli, dan apakah singkatan BI ganda juga terjadi di sana.
 
-1. Apakah **PAK Kristen hanya di tingkat 4** memang perilaku e-Rapor SD asli, atau bug penambahan sub?
-2. Apakah singkatan ganda `BI` (V3) juga terjadi di aplikasi asli?
+Perlu diingat juga, hanya 3 mapel per kelas yang tersimpan di tabel `pembelajarans` (Guru Kelas, PJOK, PAI). Itu normal. Mapel lain muncul sebagai sub-pembelajaran dari Guru Kelas, dan nilainya tetap disimpan di pembelajaran induk. Nanti mapping rapor yang memecahnya jadi baris mapel di rapor.
 
-Selain itu, hanya 3 mapel per kelas yang tersimpan di `pembelajarans` (GKS, PJODK, PAIDBP). Ini **normal**: mapel lain muncul sebagai sub-pembelajaran GKS, dan nilai tetap disimpan pada pembelajaran induk. Mapping rapor nanti yang memecah GKS menjadi baris mapel di rapor.
+### 5. URL Dapodik default menyebabkan cURL error 7
 
-### V5 — Default URL Dapodik menyebabkan `cURL error 7`
+Ini terjadi sebelum sinkronisasi berhasil. Modal Tambah Koneksi mengisi alamat dengan `localhost` tanpa port, sementara `DapodikService` hanya menambahkan `http://` kalau belum ada skema. Port `5774` tidak pernah ditambahkan, jadi request diarahkan ke port 80 yang tertutup dan muncul `cURL error 7`.
 
-**Bukti:** modal Tambah Koneksi mengisi default `localhost` (tanpa skema/port). `DapodikService` hanya menambahkan `http://` bila belum ada skema, tidak menambahkan port `5774`. Hasilnya request diarahkan ke port 80 yang tertutup.
-
-**Rekomendasi:**
-
-1. Default form menjadi `http://localhost:5774`.
-2. Normalisasi URL di backend: tambah skema, tambah port `5774` bila tidak ada port, rapikan trailing slash.
-3. Bedakan pesan error: koneksi gagal vs token tidak valid ("Access denied") vs NPSN tidak ditemukan.
-
-**Prioritas:** P1 (sudah terbukti memblokir pengguna baru).
+Perbaikannya: default form jadi `http://localhost:5774`, normalisasi URL di backend (tambah skema dan port kalau belum ada), lalu bedakan pesan error antara koneksi gagal, token salah, dan NPSN tidak ditemukan.
 
 ## Tindak lanjut
 
 | Temuan | Item roadmap | Status |
 |---|---|---|
-| V1 | S16 / P1-7 | Belum |
-| V2 | S17 / P1-7 | Belum |
-| V3 | S18 / P1-7 | Belum |
-| V4 | Pertanyaan terbuka `03-aturan-bisnis.md` §12 | Menunggu konfirmasi Yudis |
-| V5 | S19 / P1-8 | Belum |
+| Rombel ekskul ikut jadi kelas | S16 / P1-7 | Belum |
+| Baris sekolah kosong | S17 / P1-7 | Belum |
+| Singkatan BI dobel | S18 / P1-7 | Belum |
+| Sub-pembelajaran tingkat 4 | pertanyaan terbuka §12 | Menunggu Yudis |
+| URL Dapodik default | S19 / P1-8 | Belum |
 
-## Langkah onboarding berikutnya (dari entri ini)
+## Setelah ini
 
-1. Generate akun guru & siswa (menu Data Pengguna).
-2. Isi Kelompok Mapel A–F.
-3. Isi Mapping Mapel per tingkat.
-4. Isi Tanggal Rapor.
-5. Unggah Logo/TTD.
-6. Susun TP per pembelajaran.
-7. Input nilai → cetak leger/rapor → kirim Dapodik.
+Urutan yang belum dikerjakan di aplikasi: generate akun guru dan siswa, isi kelompok mapel A sampai F, isi mapping mapel per tingkat, isi tanggal rapor, unggah logo dan TTD, susun TP, lalu input nilai, cetak leger dan rapor, terakhir kirim ke Dapodik.

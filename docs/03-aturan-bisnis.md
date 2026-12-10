@@ -125,7 +125,7 @@ DapodikService::fromConfig($ip, $key, $npsn)
 
 `SubPembelajaran` hanya untuk kebutuhan tampilan/relasi mapel turunan. **Nilai tetap disimpan pada `pembelajarans` induk**, bukan pada sub.
 
-> Terkonfirmasi pada data Dapodik asli (lihat [07-catatan-verifikasi.md](07-catatan-verifikasi.md) V4): GKS tingkat 1–2 menghasilkan BJ/PPDK/BI/MU/SB; tingkat ≥ 3 menambah Bahasa Inggris + IPAS; tingkat 4 menambah PAK Kristen. Karena singkatan Bahasa Inggris juga `BI`, daftar sub tampak memuat `BI` dua kali (temuan V3).
+> Sudah terbukti di data Dapodik asli, lihat [07-catatan-verifikasi.md](07-catatan-verifikasi.md) bagian 4. Guru Kelas tingkat 1 dan 2 menghasilkan BJ, PPDK, BI, MU, dan SB. Tingkat 3 ke atas menambah Bahasa Inggris dan IPAS. Tingkat 4 menambah PAK Kristen. Karena singkatan Bahasa Inggris juga `BI`, daftar sub terlihat memuat `BI` dua kali (lihat bagian 3).
 
 ## 4. Tujuan Pembelajaran (TP)
 

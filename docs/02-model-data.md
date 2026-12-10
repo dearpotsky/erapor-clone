@@ -66,7 +66,7 @@ Identitas sekolah hasil sinkron Dapodik + atribut lokal (logo, TTD, kop).
 
 Kolom penting: `dapodik_sekolah_id` (kunci sinkron), `npsn`, `nama`, `nss`, alamat lengkap (`alamat`, `kode_pos`, `kelurahan`, `kecamatan`, `kabupaten`, `provinsi`), kontak (`telepon`, `email`, `website`), `kepala_sekolah`, `nip_kepala_sekolah`, file (`logo_pemda`, `logo_sekolah`, `ttd_kepsek`, `stempel_sekolah`, `kop_sekolah`), `jenjang` default `SD`.
 
-> `DatabaseSeeder` membuat satu baris sekolah kosong (`nama`/`npsn`/`dapodik_sekolah_id` null) sebagai kondisi awal. Setelah sinkron akan ada dua baris. Jangan pakai `Sekolah::first()` tanpa fallback — lihat [07-catatan-verifikasi.md](07-catatan-verifikasi.md) V2.
+> `DatabaseSeeder` membuat satu baris sekolah kosong (`nama`, `npsn`, dan `dapodik_sekolah_id` null) sebagai kondisi awal, jadi setelah sinkron akan ada dua baris. Jangan pakai `Sekolah::first()` tanpa cadangan. Lihat [07-catatan-verifikasi.md](07-catatan-verifikasi.md) bagian 2.
 
 ### `gurus`
 Guru/GTK hasil Dapodik.
@@ -85,7 +85,7 @@ Kelas/rombongan belajar.
 
 Kolom penting: `rombongan_belajar_id`, `sekolah_id`, `wali_kelas_id`, `ptk_id`, `nama`, `jenis_rombel` default `Reguler`, `tingkat` (1–6), `fase` (`A|B|C`), `tahun_pelajaran`, `semester` (mis. `20261`), `kurikulum`.
 
-> `jenis_rombel` tidak selalu `Reguler`. Dapodik juga mengirim rombel **`Ekstrakurikuler`** dengan `tingkat = 0` (contoh nyata: Pramuka, Samroh, Al-Banjari). Query dropdown kelas **wajib** memfilter `jenis_rombel` reguler, jika tidak rombel ekskul ikut tampil — lihat [07-catatan-verifikasi.md](07-catatan-verifikasi.md) V1.
+> `jenis_rombel` tidak selalu `Reguler`. Dapodik juga mengirim rombel `Ekstrakurikuler` dengan `tingkat = 0`, contohnya Pramuka, Samroh, dan Al-Banjari. Query dropdown kelas harus menyaring `jenis_rombel` reguler, kalau tidak rombel ekskul ikut tampil. Lihat [07-catatan-verifikasi.md](07-catatan-verifikasi.md) bagian 1.
 
 ### `mata_pelajarans`
 Master mapel.

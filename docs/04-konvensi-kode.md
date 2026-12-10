@@ -133,3 +133,24 @@ Aturan:
 - Mengubah `routes/web.php` dan `layouts/app.blade.php` secara besar tanpa koordinasi (keduanya titik konflik utama).
 - Menghapus kolom/tabel yang masih direferensikan model atau view.
 - Mengubah format respons Dapodik tanpa mengetes mode "Tes Koneksi" dan "Ambil Semua Data".
+
+## 12. Gaya menulis dokumentasi dan komentar
+
+Dokumen dan komentar dibaca manusia, jadi tulis seperti orang menjelaskan ke rekan kerja, bukan seperti laporan otomatis.
+
+Dokumentasi:
+
+- Tulis alasan di samping fakta. "Dipakai `updateOrCreate` karena data per siswa bisa dikirim berulang" lebih berguna daripada daftar method.
+- Pakai kalimat biasa untuk menjelaskan, tabel hanya kalau memang membandingkan banyak data.
+- Hindari tanda hubung panjang (em dash), emoji, dan penekanan tebal di hampir setiap baris. Kalau semua ditebalkan, tidak ada yang menonjol.
+- Jangan pakai istilah pemasaran seperti "living document", "seamless", atau "robust". Sebut apa adanya.
+- Data sekolah, NPSN, nama guru, dan nama siswa disamarkan. Angka statistik boleh asli.
+- Satu dokumen satu topik. Kalau mulai melebar, pecah jadi file baru dan tautkan dari `README.md`.
+
+Komentar kode:
+
+- Komentar menjelaskan kenapa, bukan mengulang apa yang sudah terlihat dari kode. `// ambil nilai akhir` di atas `Nilai::where('jenis','akhir')` tidak menambah apa pun.
+- Tulis komentar saat ada aturan aneh, workaround, atau batasan dari Dapodik.
+- Bahasa Indonesia untuk komentar, konsisten dalam satu file.
+- Jangan pakai komentar pembatas bergaya banner, emoji, atau tanda seru berlebihan.
+- Nama method dan variabel yang jelas lebih baik daripada komentar panjang.
