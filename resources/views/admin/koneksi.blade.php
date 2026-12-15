@@ -115,7 +115,7 @@
                     </div>
                     <div class="row mb-2 align-items-center">
                         <label class="col-sm-4 col-form-label col-form-label-sm">IP Server Dapodik</label>
-                        <div class="col-sm-8"><input name="ip_dapodik" class="form-control form-control-sm" value="localhost"></div>
+                        <div class="col-sm-8"><input name="ip_dapodik" class="form-control form-control-sm" value="http://localhost:5774" placeholder="http://localhost:5774"></div>
                     </div>
                     <div class="row mb-2 align-items-center">
                         <label class="col-sm-4 col-form-label col-form-label-sm">Key</label>

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
 class DapodikService
@@ -11,11 +12,56 @@ class DapodikService
         protected string $token,
         protected string $npsn,
     ) {
-        $baseUrl = trim($baseUrl);
-        if ($baseUrl !== '' && !preg_match('#^https?://#i', $baseUrl)) {
-            $baseUrl = 'http://' . $baseUrl;
+        $this->baseUrl = self::normalizeBaseUrl($baseUrl);
+    }
+
+    /**
+     * Rapikan alamat Dapodik: tambah skema dan port bawaan kalau belum ditulis.
+     * Contoh: "localhost" menjadi "http://localhost:5774".
+     */
+    public static function normalizeBaseUrl(string $url): string
+    {
+        $url = trim($url);
+        if ($url === '') {
+            return '';
         }
-        $this->baseUrl = rtrim($baseUrl, '/');
+
+        if (!preg_match('#^https?://#i', $url)) {
+            $url = 'http://' . $url;
+        }
+
+        $parts = parse_url($url);
+        if ($parts === false || empty($parts['host'])) {
+            return rtrim($url, '/');
+        }
+
+        $scheme = strtolower($parts['scheme'] ?? 'http');
+        $port = $parts['port'] ?? null;
+
+        // Web Service Dapodik lokal berjalan di port 5774.
+        if ($port === null && $scheme === 'http') {
+            $port = 5774;
+        }
+
+        $path = preg_replace('#/webservice/?$#i', '', $parts['path'] ?? '');
+        $path = rtrim((string) $path, '/');
+
+        $normalized = $scheme . '://' . $parts['host'];
+        if ($port !== null) {
+            $normalized .= ':' . $port;
+        }
+        $normalized .= $path;
+
+        if (!empty($parts['query'])) {
+            $normalized .= '?' . $parts['query'];
+        }
+
+        return $normalized;
+    }
+
+    public function baseUrl(): string
+    {
+        return $this->baseUrl;
     }
 
     public static function fromConfig(string $ipDapodik, string $token, string $npsn): self
@@ -28,18 +74,31 @@ class DapodikService
         $url = $this->baseUrl . '/WebService/' . ltrim($endpoint, '/');
         $params = array_merge(['npsn' => $this->npsn], $params);
 
-        $response = Http::timeout(30)
-            ->withHeaders(['Authorization' => 'Bearer ' . $this->token])
-            ->acceptJson()
-            ->get($url, $params);
+        try {
+            $response = Http::timeout(30)
+                ->withHeaders(['Authorization' => 'Bearer ' . $this->token])
+                ->acceptJson()
+                ->get($url, $params);
+        } catch (ConnectionException $e) {
+            throw new \RuntimeException("Tidak bisa terhubung ke {$this->baseUrl}. Pastikan aplikasi Dapodik berjalan dan alamat/port-nya benar.", 0, $e);
+        }
+
+        $body = $response->body();
+
+        if ($this->isAccessDenied($body)) {
+            throw new \RuntimeException('Dapodik menolak akses. Periksa token Web Service, pastikan disalin dari aplikasi Dapodik.');
+        }
 
         if (!$response->successful()) {
-            throw new \RuntimeException("HTTP {$response->status()} saat memanggil {$endpoint}: " . mb_substr($response->body(), 0, 300));
+            if (in_array($response->status(), [401, 403], true)) {
+                throw new \RuntimeException('Dapodik menolak akses (HTTP ' . $response->status() . '). Periksa token Web Service.');
+            }
+            throw new \RuntimeException("HTTP {$response->status()} saat memanggil {$endpoint}: " . mb_substr($body, 0, 300));
         }
 
         $json = $response->json();
         if (!is_array($json)) {
-            throw new \RuntimeException("Respons Dapodik tidak valid untuk {$endpoint}.");
+            throw new \RuntimeException("Respons Dapodik tidak valid untuk {$endpoint}. Periksa apakah alamat mengarah ke Web Service Dapodik.");
         }
         return $json;
     }
@@ -49,15 +108,28 @@ class DapodikService
         $url = $this->baseUrl . '/WebService/' . ltrim($endpoint, '/');
         $query = array_merge(['npsn' => $this->npsn], $query);
 
-        $response = Http::timeout(30)
-            ->withHeaders(['Authorization' => 'Bearer ' . $this->token, 'Content-Type' => 'application/json'])
-            ->acceptJson()
-            ->post($url . '?' . http_build_query($query), $payload);
+        try {
+            $response = Http::timeout(30)
+                ->withHeaders(['Authorization' => 'Bearer ' . $this->token, 'Content-Type' => 'application/json'])
+                ->acceptJson()
+                ->post($url . '?' . http_build_query($query), $payload);
+        } catch (ConnectionException $e) {
+            throw new \RuntimeException("Tidak bisa terhubung ke {$this->baseUrl}. Pastikan aplikasi Dapodik berjalan dan alamat/port-nya benar.", 0, $e);
+        }
+
+        $body = $response->body();
+
+        if ($this->isAccessDenied($body)) {
+            throw new \RuntimeException('Dapodik menolak akses. Periksa token Web Service, pastikan disalin dari aplikasi Dapodik.');
+        }
 
         if (!$response->successful()) {
-            throw new \RuntimeException("HTTP {$response->status()} saat memanggil {$endpoint}: " . mb_substr($response->body(), 0, 300));
+            if (in_array($response->status(), [401, 403], true)) {
+                throw new \RuntimeException('Dapodik menolak akses (HTTP ' . $response->status() . '). Periksa token Web Service.');
+            }
+            throw new \RuntimeException("HTTP {$response->status()} saat memanggil {$endpoint}: " . mb_substr($body, 0, 300));
         }
-        $body = $response->body();
+
         $start = strpos($body, '{');
         $json = $start === false ? null : json_decode(substr($body, $start), true);
         if (!is_array($json)) $json = $response->json();
@@ -65,6 +137,11 @@ class DapodikService
             throw new \RuntimeException("Respons Dapodik tidak valid untuk {$endpoint}: " . mb_substr($body, 0, 300));
         }
         return $json;
+    }
+
+    protected function isAccessDenied(string $body): bool
+    {
+        return str_contains(strtolower($body), 'access denied');
     }
 
     /**
@@ -123,7 +200,7 @@ class DapodikService
     {
         $sekolah = $this->getSekolah();
         if (!$sekolah) {
-            throw new \RuntimeException('Koneksi berhasil, tetapi data sekolah tidak ditemukan untuk NPSN ini.');
+            throw new \RuntimeException("Koneksi berhasil, tetapi data sekolah untuk NPSN {$this->npsn} tidak ditemukan. Periksa NPSN.");
         }
         return $sekolah;
     }
