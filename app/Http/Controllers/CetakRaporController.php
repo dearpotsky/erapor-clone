@@ -17,7 +17,7 @@ class CetakRaporController extends Controller
 {
     public function index(Request $request)
     {
-        $rombels = Rombel::orderBy('tingkat')->orderBy('nama')->get();
+        $rombels = Rombel::reguler()->orderBy('tingkat')->orderBy('nama')->get();
         $kelasId = $request->get('kelas_id');
         $siswas = $kelasId ? Siswa::where('rombel_id', $kelasId)->orderBy('nama')->get() : collect();
         return view('cetak.rapor', compact('rombels', 'kelasId', 'siswas'));
@@ -26,7 +26,7 @@ class CetakRaporController extends Controller
     public function show(Request $request, Siswa $siswa)
     {
         $siswa->load('rombel.waliKelas', 'rombel.sekolah');
-        $sekolah = $siswa->rombel->sekolah ?? Sekolah::first();
+        $sekolah = $siswa->rombel->sekolah ?? Sekolah::aktif();
         $semester = session('semester', '20261');
         $tahun = session('semester_label') ? explode(' ', session('semester_label'))[0] : '2026/2027';
         $semesterLabel = session('semester_label', $semester);

@@ -27,7 +27,7 @@ class PembelajaranController extends Controller
             ->values();
 
         $mapels = MataPelajaran::orderBy('urutan')->orderBy('nama')->get();
-        $rombels = Rombel::whereIn('jenis_rombel', ['Reguler', 'Kelas', 'Kelas Reguler'])
+        $rombels = Rombel::reguler()
             ->orderBy('tingkat')->orderBy('nama')->get();
         $gurus = Guru::orderBy('nama')->get();
 

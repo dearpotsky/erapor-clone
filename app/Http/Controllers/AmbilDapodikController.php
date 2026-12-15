@@ -125,9 +125,26 @@ class AmbilDapodikController extends Controller
         }
         if ($sekolah) {
             $sekolah->update($payload);
-            return $sekolah;
+        } else {
+            $sekolah = Sekolah::create($payload);
         }
-        return Sekolah::create($payload);
+
+        $this->hapusSekolahKosong($sekolah);
+
+        return $sekolah;
+    }
+
+    /**
+     * Seeder versi lama membuat satu baris sekolah tanpa nama/NPSN. Baris itu
+     * bisa menangkap Sekolah::first() dan membuat kop rapor kosong.
+     */
+    private function hapusSekolahKosong(Sekolah $sekolah): void
+    {
+        Sekolah::where('id', '<>', $sekolah->id)
+            ->whereNull('dapodik_sekolah_id')
+            ->whereNull('npsn')
+            ->whereNull('nama')
+            ->delete();
     }
 
     private function syncKepalaSekolah(Sekolah $sekolah): void
@@ -337,7 +354,7 @@ class AmbilDapodikController extends Controller
             ['id' => '300310000', 'nama' => 'Bahasa Jawa', 'singkat' => 'BJ', 'urutan' => 9, 'alias' => []],
             ['id' => '200010000', 'nama' => 'Pendidikan Pancasila dan Kewarganegaraan', 'singkat' => 'PPDK', 'urutan' => 10, 'alias' => ['Pendidikan Pancasila']],
             ['id' => '300110000', 'nama' => 'Bahasa Indonesia', 'singkat' => 'BI', 'urutan' => 11, 'alias' => []],
-            ['id' => '999800702', 'nama' => 'Bahasa Inggris', 'singkat' => 'BI', 'urutan' => 12, 'alias' => []],
+            ['id' => '999800702', 'nama' => 'Bahasa Inggris', 'singkat' => 'BING', 'urutan' => 12, 'alias' => []],
             ['id' => '300311900', 'nama' => 'Muatan Lokal Bahasa Daerah', 'singkat' => 'MLBD', 'urutan' => 13, 'alias' => []],
             ['id' => '300312900', 'nama' => 'Muatan Lokal Potensi Daerah', 'singkat' => 'MLPD', 'urutan' => 14, 'alias' => []],
             ['id' => '400200000', 'nama' => 'Guru Kelas SD/MI/SLB', 'singkat' => 'GKS', 'urutan' => 15, 'alias' => []],

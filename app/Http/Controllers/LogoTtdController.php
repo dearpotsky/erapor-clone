@@ -12,14 +12,14 @@ class LogoTtdController extends Controller
 {
     public function index()
     {
-        $sekolah = Sekolah::find(session('sekolah_id')) ?? Sekolah::first();
-        $rombels = Rombel::with('waliKelas')->orderBy('tingkat')->get();
+        $sekolah = Sekolah::aktif();
+        $rombels = Rombel::with('waliKelas')->reguler()->orderBy('tingkat')->get();
         return view('referensi.logottd', compact('sekolah', 'rombels'));
     }
 
     public function store(Request $request)
     {
-        $sekolah = Sekolah::find(session('sekolah_id')) ?? Sekolah::first();
+        $sekolah = Sekolah::aktif();
         if (!$sekolah) return back()->withErrors(['sekolah' => 'Data sekolah belum ada.']);
         foreach (['logo_pemda', 'logo_sekolah', 'ttd_kepsek', 'kop_sekolah'] as $field) {
             if ($request->hasFile($field)) {
@@ -39,7 +39,7 @@ class LogoTtdController extends Controller
         if (!in_array($field, ['logo_pemda', 'logo_sekolah', 'ttd_kepsek', 'kop_sekolah'], true)) {
             abort(404);
         }
-        $sekolah = Sekolah::find(session('sekolah_id')) ?? Sekolah::first();
+        $sekolah = Sekolah::aktif();
         if ($sekolah && $sekolah->{$field}) {
             if (Storage::disk('public')->exists($sekolah->{$field})) {
                 Storage::disk('public')->delete($sekolah->{$field});

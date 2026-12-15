@@ -53,7 +53,7 @@ class LegerController extends Controller
 
     private function buildLegerData(Request $request): array
     {
-        $rombels = Rombel::orderBy('tingkat')->orderBy('nama')->get();
+        $rombels = Rombel::reguler()->orderBy('tingkat')->orderBy('nama')->get();
         $kelasId = $request->get('kelas_id');
         $siswas = collect();
         $mapels = collect();

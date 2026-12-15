@@ -7,7 +7,6 @@ use App\Models\KelompokMapel;
 use App\Models\KoneksiDapodik;
 use App\Models\MataPelajaran;
 use App\Models\Rombel;
-use App\Models\Sekolah;
 use App\Models\Siswa;
 use App\Models\TanggalRapor;
 use App\Models\User;
@@ -19,12 +18,6 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Kondisi awal seperti e-Rapor asli: hanya admin, tanpa data sekolah/sinkron.
-        Sekolah::create([
-            'nama' => null,
-            'npsn' => null,
-            'jenjang' => 'SD',
-        ]);
-
         User::create([
             'name' => 'Administrator',
             'username' => 'administrator',

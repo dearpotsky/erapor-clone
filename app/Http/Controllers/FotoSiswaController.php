@@ -11,7 +11,7 @@ class FotoSiswaController extends Controller
 {
     public function index(Request $request)
     {
-        $rombels = Rombel::orderBy('tingkat')->orderBy('nama')->get();
+        $rombels = Rombel::reguler()->orderBy('tingkat')->orderBy('nama')->get();
         $rombelId = $request->get('rombel_id');
         $siswas = Siswa::with('rombel')
             ->when($rombelId, fn($q) => $q->where('rombel_id', $rombelId))
